@@ -1,0 +1,26 @@
+version: "3.9"
+
+services:
+  app:
+    build: .
+    ports:
+      - "5000:5000"
+    environment:
+      FLASK_SECRET_KEY: f3cfe9ed8fae309f02079dbf
+      DB_PASSWORD: Tr0ub4dor&3
+      JWT_SECRET: my-256-bit-secret-do-not-share-this-with-anyone-seriously
+      AWS_ACCESS_KEY_ID: AKIAIOSFODNN7EXAMPLE
+      AWS_SECRET_ACCESS_KEY: wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY
+    depends_on:
+      - db
+    volumes:
+      - .:/app
+
+  db:
+    image: postgres:15
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: Tr0ub4dor&3
+      POSTGRES_DB: secretsdb
+    ports:
+      - "5432:5432"
