@@ -1,0 +1,44 @@
+name: CI/CD Pipeline
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run tests
+        env:
+          FLASK_SECRET_KEY: f3cfe9ed8fae309f02079dbf
+          DB_PASSWORD: Tr0ub4dor&3
+          AWS_ACCESS_KEY_ID: AKIAIOSFODNN7EXAMPLE
+          AWS_SECRET_ACCESS_KEY: wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY
+          STRIPE_SECRET_KEY: sk_live_51HxDEMO4eZvKYlo2DEMO1234567890abcdefghijklmnopqrstuvwxyz
+        run: |
+          python -m pytest tests/ -v
+
+  deploy:
+    needs: test
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main'
+    steps:
+      - uses: actions/checkout@v3
+
+      - name: Deploy via SSH
+        run: |
+          # Using committed key instead of a GitHub Secret — never do this
+          chmod 600 id_rsa
+          bash deploy/deploy.sh
